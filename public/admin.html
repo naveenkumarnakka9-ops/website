@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Saved Locations</title>
+  <style>
+    body { font-family: sans-serif; padding: 20px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+    th, td { border: 1px solid #ccc; padding: 10px; text-align: left; }
+    .nav { display: flex; gap: 15px; margin-bottom: 20px; }
+  </style>
+</head>
+<body>
+  <div class="nav">
+    <a href="/settings.html"><button>Update Redirect URL</button></a>
+    <button onclick="logout()">Logout</button>
+  </div>
+
+  <h2>Saved Locations</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Latitude</th>
+        <th>Longitude</th>
+        <th>Map Link</th>
+        <th>Timestamp (UTC)</th>
+      </tr>
+    </thead>
+    <tbody id="locationTable"></tbody>
+  </table>
+
+  <script>
+    async function loadLocations() {
+      const res = await fetch('/api/locations');
+      if (res.status === 401) {
+        window.location.href = '/login.html';
+        return;
+      }
+      const locations = await res.json();
+      const tbody = document.getElementById('locationTable');
+      tbody.innerHTML = locations.map(loc => `
+        <tr>
+          <td>${loc.id}</td>
+          <td>${loc.latitude}</td>
+          <td>${loc.longitude}</td>
+          <td><a href="https://google.com{loc.latitude},${loc.longitude}" target="_blank">View on Map</a></td>
+          <td>${loc.timestamp}</td>
+        </tr>
+      `).join('');
+    }
+
+    async function logout() {
+      await fetch('/api/logout', { method: 'POST' });
+      window.location.href = '/index.html';
+    }
+
+    loadLocations();
+  </script>
+</body>
+</html>

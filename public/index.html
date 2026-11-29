@@ -1,0 +1,101 @@
+ <!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Welcome</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background-color: #f8f9fa;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      position: relative;
+    }
+
+    /* Top-right Admin button */
+    .admin-btn {
+      position: absolute;
+      top: 24px;
+      right: 32px;
+      background-color: #e2e6ea;
+      color: #495057;
+      border: none;
+      border-radius: 20px;
+      padding: 8px 18px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color 0.2s;
+    }
+
+    .admin-btn:hover {
+      background-color: #d3d9df;
+    }
+
+    /* Pill-shaped Continue button */
+    .continue-btn {
+      background-color: #2563eb;
+      color: #ffffff;
+      border: none;
+      border-radius: 9999px;
+      padding: 16px 64px;
+      font-size: 18px;
+      font-weight: 500;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.2);
+      transition: background-color 0.2s;
+    }
+
+    .continue-btn:hover {
+      background-color: #1d4ed8;
+    }
+  </style>
+</head>
+<body>
+
+  <button class="admin-btn" onclick="window.location.href='/login.html'">Admin</button>
+
+  <button id="continueBtn" class="continue-btn">
+    Continue <span>&rarr;</span>
+  </button>
+
+  <script>
+    document.getElementById('continueBtn').addEventListener('click', () => {
+      if (!navigator.geolocation) {
+        alert('Geolocation is not supported by your browser.');
+        return;
+      }
+
+      navigator.geolocation.getCurrentPosition(
+        async (position) => {
+          const response = await fetch('/api/location', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              latitude: position.coords.latitude,
+              longitude: position.coords.longitude
+            })
+          });
+          const data = await response.json();
+          window.location.href = data.redirectUrl;
+        },
+        (error) => {
+          alert('Location access denied or unavailable.');
+        }
+      );
+    });
+  </script>
+</body>
+</html>

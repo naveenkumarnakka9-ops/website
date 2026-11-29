@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Update Redirect URL</title>
+  <style>
+    body { font-family: sans-serif; padding: 20px; }
+    input { width: 300px; padding: 10px; }
+    button { padding: 10px 15px; }
+  </style>
+</head>
+<body>
+  <a href="/admin.html"><button>Back to Locations</button></a>
+  <h2>Update Redirect URL</h2>
+  <form id="urlForm">
+    <input type="url" id="redirectUrl" placeholder="https://example.com" required>
+    <button type="submit">Save URL</button>
+  </form>
+
+  <script>
+    async function loadCurrentUrl() {
+      const res = await fetch('/api/settings');
+      if (res.status === 401) {
+        window.location.href = '/login.html';
+        return;
+      }
+      const data = await res.json();
+      document.getElementById('redirectUrl').value = data.redirectUrl;
+    }
+
+    document.getElementById('urlForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const url = document.getElementById('redirectUrl').value;
+      const res = await fetch('/api/settings', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ url })
+      });
+      if (res.ok) alert('Redirect URL updated successfully!');
+    });
+
+    loadCurrentUrl();
+  </script>
+</body>
+</html>
